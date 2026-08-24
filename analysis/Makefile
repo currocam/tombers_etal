@@ -32,3 +32,16 @@ constant/%.pdf: constant/plot.py constant/short_predictions.csv constant/long_pr
 
 power/%.pdf: power/plot.py power/short_predictions.csv power/long_predictions.csv
 	cd .. && uv run analysis/power/plot.py
+
+# --- TPBWT short dataset ---
+short_data_tpbwt.csv.gz: tpbwt_fitting_data.jl ../data/ibd_blocks-TPBWT_short.tsv ../data/input_distances_short.txt.gz
+	julia --project=. tpbwt_fitting_data.jl
+
+constant/short_tpbwt_mle.csv: constant/constant_tpbwt.jl short_data_tpbwt.csv.gz
+	cd constant && julia --project=.. -t4 constant_tpbwt.jl
+
+power/short_tpbwt_mle.csv: power/power_tpbwt.jl short_data_tpbwt.csv.gz
+	cd power && julia --project=.. -t4 power_tpbwt.jl
+
+tpbwt: constant/short_tpbwt_mle.csv power/short_tpbwt_mle.csv
+.PHONY: tpbwt
